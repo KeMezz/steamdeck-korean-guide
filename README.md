@@ -1,5 +1,6 @@
 # Steam Deck 한글 입력 설정 가이드
 
+<img width="1920" height="1080" alt="한국어 입력이 되는 터미널 화면" src="https://github.com/user-attachments/assets/a4c825b3-81e1-4650-8e71-bb269a262a70" /><br />
 Steam Deck 데스크톱 모드에서 Fcitx5 기반 한글 입력기를 설정하는 가이드. distrobox로 export한 GUI 앱(Firefox 계열 브라우저, 터미널 등)에서도 자모분리 없이 정상 입력되도록 구성.
 
 ## 가이드 구성
