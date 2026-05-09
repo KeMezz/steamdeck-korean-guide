@@ -42,7 +42,6 @@ claude/codex 중 하나와 yay가 모두 있어야 함. 없으면 **즉시 멈�
 ## 핵심 함정
 
 - Fcitx5 Flatpak의 설정 경로는 `~/.var/app/org.fcitx.Fcitx5/config/fcitx5/` (XDG_CONFIG_HOME 격리)
-- KDE plasma-workspace env 스크립트는 실행 권한 필수
 - 컨테이너 내부에 `fcitx5-gtk`가 있어야 export GTK 앱이 fcitx에 연결됨
 - 이 단계 범위는 컨테이너 export 앱 + Flatpak 앱. 호스트 KDE 앱은 [3단계](./3-optional-host-input.md)에서 처리
 
@@ -72,13 +71,18 @@ sudo pacman -S --noconfirm fcitx5-gtk
 
 ---
 
-## 3. 환경변수 설정 (호스트)
-
-세 곳에 동일한 IM 환경변수를 등록.
-
-### `~/.profile`
+## 3. 환경변수 등록
 
 ```bash
+mkdir -p ~/.config/environment.d
+cat > ~/.config/environment.d/00-fcitx.conf << 'EOF'
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+INPUT_METHOD=fcitx
+SDL_IM_MODULE=fcitx
+EOF
+
 cat >> ~/.profile << 'EOF'
 export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
@@ -86,30 +90,6 @@ export XMODIFIERS=@im=fcitx
 export INPUT_METHOD=fcitx
 export SDL_IM_MODULE=fcitx
 EOF
-```
-
-### `~/.bashrc` (인터랙티브 셸용)
-
-```bash
-cat >> ~/.bashrc << 'EOF'
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
-EOF
-```
-
-### `~/.config/plasma-workspace/env/input.sh` (KDE 세션 환경변수)
-
-```bash
-mkdir -p ~/.config/plasma-workspace/env/
-cat > ~/.config/plasma-workspace/env/input.sh << 'EOF'
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
-export INPUT_METHOD=fcitx
-export SDL_IM_MODULE=fcitx
-EOF
-chmod +x ~/.config/plasma-workspace/env/input.sh
 ```
 
 ---
@@ -255,9 +235,8 @@ echo $XMODIFIERS     # @im=fcitx
 
 | 경로 | 용도 |
 |------|------|
+| `~/.config/environment.d/00-fcitx.conf` | systemd user 환경변수 |
 | `~/.profile` | 셸 환경변수 |
-| `~/.bashrc` | 인터랙티브 셸 환경변수 |
-| `~/.config/plasma-workspace/env/input.sh` | KDE 세션 환경변수 (실행권한 필수) |
 | `~/.config/autostart/org.fcitx.Fcitx5.desktop` | Fcitx5 자동시작 |
 | `~/.var/app/org.fcitx.Fcitx5/config/fcitx5/profile` | Fcitx5 입력기 프로필 |
 | `~/.config/kwinrc` (Wayland만) | KDE 가상 키보드 |
